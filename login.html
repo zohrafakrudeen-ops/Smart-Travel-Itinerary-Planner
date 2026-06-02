@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STIP - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.75)), 
+                        url("https://images.unsplash.com/photo-1502920917128-1aa500764ce7?w=1600");
+            background-size: cover;
+            background-position: center;
+            padding: 20px;
+        }
+
+        .glass-card {
+            width: 500px;
+            padding: 35px;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #dbeafe;
+            font-size: 14px;
+        }
+
+        .tab-container {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50px;
+            padding: 5px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 40px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #38bdf8;
+            color: white;
+            box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3);
+        }
+
+        .form-panel {
+            display: none;
+        }
+
+        .form-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input::placeholder {
+            color: #cbd5e1;
+        }
+
+        input:focus {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #38bdf8;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        button:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 13px;
+            display: none;
+        }
+
+        .message.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fecaca;
+            display: block;
+        }
+
+        .message.success {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            color: #bbf7d0;
+            display: block;
+        }
+
+        .info-text {
+            background: rgba(56, 189, 248, 0.15);
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #bae6fd;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-card">
+        <h1>✈️ STIP</h1>
+        <div class="subtitle">Smart Travel Itinerary Planner</div>
+
+        <div class="tab-container">
+            <button class="tab-btn active" onclick="switchTab('login')">🔐 Login</button>
+            <button class="tab-btn" onclick="switchTab('signup')">📝 Create Account</button>
+            <button class="tab-btn" onclick="switchTab('forgot')">❓ Forgot Password</button>
+        </div>
+
+        <!-- LOGIN PANEL -->
+        <div id="loginPanel" class="form-panel active">
+            <input type="text" id="loginUserid" placeholder="Username" autocomplete="off">
+            <input type="password" id="loginPassword" placeholder="Password (5 digits)">
+            <button onclick="login()" id="loginBtn">Login</button>
+            <div id="loginMessage" class="message"></div>
+        </div>
+
+        <!-- SIGNUP PANEL -->
+        <div id="signupPanel" class="form-panel">
+            <input type="text" id="signupUserid" placeholder="Choose Username" autocomplete="off">
+            <input type="password" id="signupPassword" placeholder="Password (must be 5 digits)">
+            <input type="text" id="signupQuestion" placeholder="Security Question (e.g., What is your nickname?)">
+            <input type="text" id="signupAnswer" placeholder="Security Answer">
+            <button onclick="signup()" id="signupBtn">Create Account</button>
+            <div id="signupMessage" class="message"></div>
+        </div>
+
+        <!-- FORGOT PASSWORD PANEL -->
+        <div id="forgotPanel" class="form-panel">
+            <input type="text" id="forgotUserid" placeholder="Enter your username" autocomplete="off">
+            <button onclick="getSecurityQuestion()" id="getQuestionBtn">🔍 Get Security Question</button>
+            
+            <div id="securityQuestionBox" style="display: none;">
+                <div class="info-text" id="securityQuestionText"></div>
+                <input type="text" id="forgotAnswer" placeholder="Your answer">
+                <input type="password" id="newPassword" placeholder="New password (5 digits)">
+                <input type="password" id="confirmNewPassword" placeholder="Confirm new password">
+                <button onclick="resetPassword()" id="resetBtn">Reset Password</button>
+            </div>
+            
+            <div id="forgotMessage" class="message"></div>
+        </div>
+    </div>
+
+    <script>
+        // Switch between tabs
+        function switchTab(tabName) {
+            document.getElementById('loginPanel').classList.remove('active');
+            document.getElementById('signupPanel').classList.remove('active');
+            document.getElementById('forgotPanel').classList.remove('active');
+            
+            let tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            if (tabName === 'login') {
+                document.getElementById('loginPanel').classList.add('active');
+                tabs[0].classList.add('active');
+                document.getElementById('loginMessage').className = 'message';
+                // Clear login fields
+                document.getElementById('loginUserid').value = '';
+                document.getElementById('loginPassword').value = '';
+            } else if (tabName === 'signup') {
+                document.getElementById('signupPanel').classList.add('active');
+                tabs[1].classList.add('active');
+                document.getElementById('signupMessage').className = 'message';
+            } else if (tabName === 'forgot') {
+                document.getElementById('forgotPanel').classList.add('active');
+                tabs[2].classList.add('active');
+                document.getElementById('securityQuestionBox').style.display = 'none';
+                document.getElementById('forgotMessage').className = 'message';
+                document.getElementById('forgotUserid').value = '';
+                document.getElementById('forgotAnswer').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmNewPassword').value = '';
+            }
+        }
+
+        // Helper function for loading state
+        function setButtonLoading(btn, isLoading, originalText) {
+            if (isLoading) {
+                btn.innerHTML = '<span class="loading-spinner"></span> Processing...';
+                btn.disabled = true;
+            } else {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // LOGIN
+        async function login() {
+            let userid = document.getElementById('loginUserid').value.trim();
+            let password = document.getElementById('loginPassword').value;
+            let msgDiv = document.getElementById('loginMessage');
+            let loginBtn = document.getElementById('loginBtn');
+            
+            if (!userid || !password) {
+                msgDiv.textContent = '❌ Please enter username and password';
+                msgDiv.className = 'message error';
+                return;
+            }
+            
+            setButtonLoading(loginBtn, true, 'Login');
+            
+            try {
+                let response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userid: userid, password: String(password) })
+                });
+                
+                let data = await response.json();
+                
+                if (data.success) {
+                    msgDiv.textContent = '✅ Login successful! Redirecting...';
+                    msgDiv.className = 'message success';
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 1000);
+                } else {
+                    msgDiv.textContent = '❌ ' + data.message;
+                    msgDiv.className = 'message error';
+                }
+            } catch (error) {
+                msgDiv.textContent = '❌ Connection error. Is the server running?';
+                msgDiv.className = 'message error';
+            }
+            
+            setButtonLoading(loginBtn, false, 'Login');
+        }
+
+        // SIGNUP - FIXED PASSWORD VALIDATION
+        async function signup() {
+            let userid = document.getElementById('signupUserid').value.trim();
+            let password = document.getElementById('signupPassword').value;
+            let question = document.getElementById('signupQuestion').value.trim();
+            let answer = document.getElementById('signupAnswer').value.trim().toLowerCase();
+            let msgDiv = document.getElementById('signupMessage');
+            let signupBtn = document.getElementById('signupBtn');
+            
+            if (!userid || !password || !question || !answer) {
+                msgDiv.textContent = '❌ Please fill all fields';
+                msgDiv.className = 'message error';
+                return;
+            }
+            
+            // FIXED: Convert to string and validate 5 digits
+            let passwordStr = String(password);
+            if (!/^\d{5}$/.test(passwordStr)) {
+                msgDiv.textContent = '❌ Password must be exactly 5 digits (e.g., 12345)';
+                msgDiv.className = 'message error';
+                return;
+            }
+            
+            setButtonLoading(signupBtn, true, 'Create Account');
+            
+            try {
+                let response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userid: userid,
+                        password: passwordStr,
+                        rqn: question,
+                        ran: answer
+                    })
+                });
+                
+                let data = await response.json();
+                
+                if (data.success) {
+                    msgDiv.textContent = '✅ ' + data.message;
+                    msgDiv.className = 'message success';
+                    
+                    document.getElementById('signupUserid').value = '';
+                    document.getElementById('signupPassword').value = '';
+                    document.getElementById('signupQuestion').value = '';
+                    document.getElementById('signupAnswer').value = '';
+                    
+                    setTimeout(() => switchTab('login'), 2000);
+                } else {
+                    msgDiv.textContent = '❌ ' + data.message;
+                    msgDiv.className = 'message error';
+                }
+            } catch (error) {
+                msgDiv.textContent = '❌ Connection error. Is the server running?';
+                msgDiv.className = 'message error';
+            }
+            
+            setButtonLoading(signupBtn, false, 'Create Account');
+        }
+
+        // GET SECURITY QUESTION
+        async function getSecurityQuestion() {
+            let userid = document.getElementById('forgotUserid').value.trim();
+            let msgDiv = document.getElementById('forgotMessage');
+            let getBtn = document.getElementById('getQuestionBtn');
+            
+            if (!userid) {
+                msgDiv.textContent = '❌ Please enter your username';
+                msgDiv.className = 'message error';
+                return;
+            }
+            
+            setButtonLoading(getBtn, true, '🔍 Get Security Question');
+            
+            try {
+                let response = await fetch('/api/get-question', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userid: userid })
+                });
+                
+                let data = await response.json();
+                
+                if (data.success) {
+                    let questionBox = document.getElementById('securityQuestionBox');
+                    let questionText = document.getElementById('securityQuestionText');
+                    
+                    questionText.innerHTML = '🔐 <strong>Security Question:</strong> ' + data.question;
+                    questionBox.style.display = 'block';
+                    msgDiv.className = 'message';
+                    msgDiv.textContent = '';
+                    
+                    document.getElementById('forgotAnswer').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmNewPassword').value = '';
+                } else {
+                    msgDiv.textContent = '❌ ' + data.message;
+                    msgDiv.className = 'message error';
+                    document.getElementById('securityQuestionBox').style.display = 'none';
+                }
+                
+            } catch (error) {
+                msgDiv.textContent = '❌ Connection error. Is the server running?';
+                msgDiv.className = 'message error';
+            }
+            
+            setButtonLoading(getBtn, false, '🔍 Get Security Question');
+        }
+
+        // RESET PASSWORD - FIXED VALIDATION
+        async function resetPassword() {
+            let userid = document.getElementById('forgotUserid').value.trim();
+            let answer = document.getElementById('forgotAnswer').value.trim().toLowerCase();
+            let newPassword = document.getElementById('newPassword').value;
+            let confirmPassword = document.getElementById('confirmNewPassword').value;
+            let msgDiv = document.getElementById('forgotMessage');
+            let resetBtn = document.getElementById('resetBtn');
+            
+            if (!answer) {
+                msgDiv.textContent = '❌ Please answer the security question';
+                msgDiv.className = 'message error';
+                return;
+            }
+            
+            if (!newPassword || !confirmPassword) {
+                msgDiv.textContent = '❌ Please enter new password';
+                msgDiv.className = 'message error';
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                msgDiv.textContent = '❌ Passwords do not match';
+                msgDiv.className = 'message error';
+                return;
+            }
+            
+            // FIXED: Convert to string and validate 5 digits
+            let passwordStr = String(newPassword);
+            if (!/^\d{5}$/.test(passwordStr)) {
+                msgDiv.textContent = '❌ Password must be exactly 5 digits (e.g., 12345)';
+                msgDiv.className = 'message error';
+                return;
+            }
+            
+            setButtonLoading(resetBtn, true, 'Reset Password');
+            
+            try {
+                let response = await fetch('/api/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userid: userid,
+                        answer: answer,
+                        new_password: passwordStr
+                    })
+                });
+                
+                let data = await response.json();
+                
+                if (data.success) {
+                    msgDiv.textContent = '✅ ' + data.message;
+                    msgDiv.className = 'message success';
+                    
+                    setTimeout(() => {
+                        switchTab('login');
+                        document.getElementById('securityQuestionBox').style.display = 'none';
+                        document.getElementById('forgotUserid').value = '';
+                        document.getElementById('forgotAnswer').value = '';
+                        document.getElementById('newPassword').value = '';
+                        document.getElementById('confirmNewPassword').value = '';
+                    }, 2000);
+                } else {
+                    msgDiv.textContent = '❌ ' + data.message;
+                    msgDiv.className = 'message error';
+                }
+            } catch (error) {
+                msgDiv.textContent = '❌ Connection error. Is the server running?';
+                msgDiv.className = 'message error';
+            }
+            
+            setButtonLoading(resetBtn, false, 'Reset Password');
+        }
+    </script>
+</body>
+</html>

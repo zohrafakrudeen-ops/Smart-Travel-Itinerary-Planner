@@ -1,0 +1,129 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:
+    linear-gradient(
+        rgba(15,23,42,0.75),
+        rgba(15,23,42,0.85)
+    ),
+    url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=80");
+
+    background-size:cover;
+    background-position:center;
+}
+
+.glass-card{
+
+    width:420px;
+
+    padding:40px;
+
+    border-radius:25px;
+
+    background:rgba(255,255,255,0.12);
+
+    backdrop-filter:blur(15px);
+
+    border:1px solid rgba(255,255,255,0.2);
+
+    color:white;
+
+    text-align:center;
+
+    box-shadow:0 20px 40px rgba(0,0,0,0.3);
+}
+
+.glass-card h1{
+    margin-bottom:10px;
+    color:white;
+}
+
+.glass-card p{
+    margin-bottom:25px;
+    color:#dbeafe;
+}
+
+input{
+
+    width:100%;
+
+    padding:15px;
+
+    margin-bottom:15px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:rgba(255,255,255,0.15);
+
+    color:white;
+
+    font-size:15px;
+
+    outline:none;
+}
+
+input::placeholder{
+    color:#d1d5db;
+}
+
+button{
+
+    width:100%;
+
+    padding:15px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#38bdf8;
+
+    color:white;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:0.3s;
+}
+
+button:hover{
+    background:#2563eb;
+}
+
+.links{
+
+    margin-top:20px;
+
+    display:flex;
+
+    justify-content:space-between;
+}
+
+.links a{
+
+    color:#dbeafe;
+
+    text-decoration:none;
+
+    font-size:14px;
+}
+
+.links a:hover{
+    color:white;
+}

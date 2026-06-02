@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>STIP Itinerary Builder</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+padding:40px;
+}
+
+.container{
+max-width:1300px;
+margin:auto;
+}
+
+h1{
+margin-bottom:25px;
+}
+
+.card{
+
+background:#1e293b;
+
+padding:25px;
+
+border-radius:20px;
+
+margin-bottom:25px;
+}
+
+select,
+input{
+
+width:100%;
+
+padding:12px;
+
+margin-top:8px;
+
+margin-bottom:20px;
+
+border:none;
+
+border-radius:10px;
+}
+
+button{
+
+padding:12px 20px;
+
+border:none;
+
+border-radius:10px;
+
+background:#38bdf8;
+
+color:white;
+
+cursor:pointer;
+}
+
+button:hover{
+
+background:#2563eb;
+}
+
+.day-card{
+
+background:#1e293b;
+
+padding:20px;
+
+border-radius:15px;
+
+margin-bottom:20px;
+}
+
+.place-item{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+background:#334155;
+
+padding:10px;
+
+border-radius:10px;
+
+margin-top:10px;
+}
+
+.remove-btn{
+
+background:#ef4444;
+}
+
+.remove-btn:hover{
+
+background:#dc2626;
+}
+
+table{
+
+width:100%;
+
+border-collapse:collapse;
+
+margin-top:20px;
+}
+
+th,td{
+
+border:1px solid #334155;
+
+padding:12px;
+
+text-align:left;
+}
+
+th{
+
+background:#334155;
+}
+#attractionInfo{
+
+background:#1e293b;
+
+padding:20px;
+
+border-radius:15px;
+
+margin-bottom:25px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🗺️ STIP Itinerary Builder</h1>
+
+<div class="card">
+
+<label>Choose City</label>
+
+<select id="citySelect"></select>
+
+<label>Number of Days</label>
+
+<input
+type="number"
+id="days"
+value="3"
+min="1">
+
+<button onclick="buildDays()">
+Create Itinerary
+</button>
+
+</div>
+
+<div id="attractionInfo"></div>
+
+<div id="daysContainer"></div>
+
+<div class="card">
+
+<h2>Preview Itinerary</h2>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Day</th>
+
+<th>Place</th>
+
+<th>Entry Fee</th>
+
+<th>Open Hours</th>
+
+<th>Duration</th>
+
+<th>Activities</th>
+
+</tr>
+
+</thead>
+
+<tbody id="previewBody">
+
+</tbody>
+
+</table>
+
+<br>
+
+<button onclick="downloadCSV()">
+
+Download Itinerary PDF
+
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let attractions=[]
+
+let itinerary=[]
+
+async function loadCities(){
+
+let response =
+await fetch("/api/cities")
+
+let cities =
+await response.json()
+
+let dropdown =
+document.getElementById("citySelect")
+
+dropdown.innerHTML=""
+
+cities.forEach(city=>{
+
+let option =
+document.createElement("option")
+
+option.value=city
+
+option.textContent=city
+
+dropdown.appendChild(option)
+
+})
+
+}
+
+async function buildDays(){
+
+let city =
+document.getElementById(
+"citySelect"
+).value
+
+let response =
+await fetch(
+`/api/attractions/${city}`
+)
+
+attractions =
+await response.json()
+
+let days =
+parseInt(
+document.getElementById(
+"days"
+).value
+)
+
+let container =
+document.getElementById(
+"daysContainer"
+)
+
+container.innerHTML=""
+
+itinerary=[]
+
+for(let i=1;i<=days;i++){
+
+let html=`
+
+<div class="day-card">
+
+<h3>Day ${i}</h3>
+
+<select id="select${i}">
+
+${attractions.map(place=>`
+
+<option value="${place.PLACENAME}">
+
+${place.PLACENAME}
+
+</option>
+
+`).join("")}
+
+</select>
+
+<button onclick="addPlace(${i})">
+
+Add Attraction
+
+</button>
+
+<div id="list${i}"></div>
+
+</div>
+
+`
+
+container.innerHTML += html
+
+}
+
+updatePreview()
+
+}
+
+function addPlace(day){
+
+let selected =
+document.getElementById(
+`select${day}`
+).value
+
+let placeData =
+attractions.find(
+p=>p.PLACENAME===selected
+)
+
+itinerary.push({
+
+day:day,
+
+...placeData
+
+})
+
+renderDay(day)
+
+updatePreview()
+
+}
+
+function renderDay(day){
+
+let container =
+document.getElementById(
+`list${day}`
+)
+
+container.innerHTML=""
+
+itinerary
+.filter(item=>item.day===day)
+.forEach(item=>{
+
+container.innerHTML +=
+
+`
+<div class="place-item">
+
+<span>
+
+${item.PLACENAME}
+
+</span>
+
+<button
+class="remove-btn"
+onclick="removePlace('${item.PLACENAME}',${day})">
+
+Remove
+
+</button>
+
+</div>
+`
+
+})
+
+}
+
+function removePlace(name,day){
+
+itinerary =
+itinerary.filter(item=>
+
+!(item.PLACENAME===name &&
+item.day===day)
+
+)
+
+renderDay(day)
+
+updatePreview()
+
+}
+
+function updatePreview(){
+
+let body =
+document.getElementById(
+"previewBody"
+)
+
+body.innerHTML=""
+
+itinerary.forEach(item=>{
+
+body.innerHTML +=
+
+`
+<tr>
+
+<td>${item.day}</td>
+
+<td>${item.PLACENAME}</td>
+
+<td>${item.ENTRYFEE}</td>
+
+<td>${item.OPENHOURS}</td>
+
+<td>${item.DURATION}</td>
+
+<td>${item.ACTIVITIES}</td>
+
+</tr>
+`
+
+})
+
+}
+
+async function downloadCSV(){
+
+let response =
+await fetch(
+"/api/download-pdf",
+{
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify(
+itinerary
+)
+}
+)
+
+let blob =
+await response.blob()
+
+let url =
+window.URL.createObjectURL(
+blob
+)
+
+let a =
+document.createElement(
+"a"
+)
+
+a.href = url
+
+a.download =
+"itinerary.pdf"
+
+a.click()
+
+setTimeout(()=>{
+
+window.location.href =
+"/rating"
+
+},1000)
+
+}
+
+document.addEventListener("change", function(e){
+
+if(e.target.tagName === "SELECT" &&
+e.target.id.startsWith("select")){
+
+let selected =
+e.target.value
+
+let place =
+attractions.find(
+p => p.PLACENAME === selected
+)
+
+if(place){
+
+let info =
+document.getElementById(
+"attractionInfo"
+)
+
+info.style.display = "block"
+
+info.innerHTML =
+
+`
+<h2>${place.PLACENAME}</h2>
+
+<p><strong>Entry Fee:</strong>
+${place.ENTRYFEE}</p>
+
+<p><strong>Open Hours:</strong>
+${place.OPENHOURS}</p>
+
+<p><strong>Duration:</strong>
+${place.DURATION}</p>
+
+<p><strong>Activities:</strong>
+${place.ACTIVITIES}</p>
+`
+
+}
+
+}
+
+})
+
+loadCities()
+
+</script>
+
+</body>
+
+</html>
